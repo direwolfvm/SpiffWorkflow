@@ -26,10 +26,19 @@ from SpiffWorkflow.bpmn.specs.mixins.bpmn_spec_mixin import BpmnSpecMixin
 
 class SpiffBpmnTask(BpmnSpecMixin):
 
-    def __init__(self, wf_spec, name, prescript=None, postscript=None, **kwargs):
+    def __init__(self, wf_spec, name, prescript=None, postscript=None,
+                 prescript_ref=None, postscript_ref=None, **kwargs):
         super().__init__(wf_spec, name, **kwargs)
         self.prescript = prescript
         self.postscript = postscript
+        self.prescript_ref = prescript_ref
+        self.postscript_ref = postscript_ref
+
+    def _resolve_script(self, inline_script, script_ref):
+        """Resolve a script: inline takes precedence, then ref."""
+        if inline_script is not None:
+            return inline_script
+        return script_ref
 
     def execute_script(self, my_task, script):
         try:
@@ -40,18 +49,20 @@ class SpiffBpmnTask(BpmnSpecMixin):
 
     def _update_hook(self, my_task):
         super()._update_hook(my_task)
-        if self.prescript is not None:
+        script = self._resolve_script(self.prescript, self.prescript_ref)
+        if script is not None:
             try:
-                self.execute_script(my_task, self.prescript)
+                self.execute_script(my_task, script)
             except SpiffWorkflowException as se:
                 se.add_note("Error occurred in the Pre-Script")
                 raise se
         return True
 
     def _on_complete_hook(self, my_task):
-        if self.postscript is not None:
+        script = self._resolve_script(self.postscript, self.postscript_ref)
+        if script is not None:
             try:
-                self.execute_script(my_task, self.postscript)
+                self.execute_script(my_task, script)
             except SpiffWorkflowException as se:
                 se.add_note("Error occurred in the Post-Script")
                 raise se

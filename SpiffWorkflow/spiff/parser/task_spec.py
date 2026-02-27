@@ -124,8 +124,12 @@ class SpiffTaskParser(TaskParser):
         if loop_characteristics.xpath('@spiffworkflow:scriptsOnInstances', namespaces=SPIFFWORKFLOW_NSMAP) != ['true']:
             self.task.prescript = original.prescript
             self.task.postscript = original.postscript
+            self.task.prescript_ref = original.prescript_ref
+            self.task.postscript_ref = original.postscript_ref
             original.prescript = None
             original.postscript = None
+            original.prescript_ref = None
+            original.postscript_ref = None
 
     def create_task(self):
         # The main task parser already calls this, and even sets an attribute, but
@@ -135,7 +139,12 @@ class SpiffTaskParser(TaskParser):
         extensions = self.parse_extensions()
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
-        return self.spec_class(self.spec, self.bpmn_id, prescript=prescript, postscript=postscript, **self.bpmn_attributes)
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
+        return self.spec_class(self.spec, self.bpmn_id,
+                               prescript=prescript, postscript=postscript,
+                               prescript_ref=prescript_ref, postscript_ref=postscript_ref,
+                               **self.bpmn_attributes)
 
 
 class SubWorkflowParser(SpiffTaskParser):
@@ -144,13 +153,17 @@ class SubWorkflowParser(SpiffTaskParser):
         extensions = self.parse_extensions()
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
         subworkflow_spec = SubprocessParser.get_subprocess_spec(self)
         return self.spec_class(
-            self.spec, 
+            self.spec,
             self.bpmn_id,
             subworkflow_spec=subworkflow_spec,
             prescript=prescript,
             postscript=postscript,
+            prescript_ref=prescript_ref,
+            postscript_ref=postscript_ref,
             **self.bpmn_attributes)
 
 
@@ -160,7 +173,15 @@ class ScriptTaskParser(SpiffTaskParser):
         for child_node in self.node:
             if child_node.tag.endswith('script'):
                 script = child_node.text
-        return self.spec_class(self.spec, self.bpmn_id, script, **self.bpmn_attributes)
+        extensions = self.parse_extensions()
+        script_ref = extensions.get('scriptRef')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
+        return self.spec_class(self.spec, self.bpmn_id, script,
+                               script_ref=script_ref,
+                               prescript_ref=prescript_ref,
+                               postscript_ref=postscript_ref,
+                               **self.bpmn_attributes)
 
 
 class CallActivityParser(SpiffTaskParser):
@@ -169,13 +190,17 @@ class CallActivityParser(SpiffTaskParser):
         extensions = self.parse_extensions()
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
         subworkflow_spec = SubprocessParser.get_call_activity_spec(self)
         return self.spec_class(
-            self.spec, 
+            self.spec,
             self.bpmn_id,
             subworkflow_spec=subworkflow_spec,
             prescript=prescript,
             postscript=postscript,
+            prescript_ref=prescript_ref,
+            postscript_ref=postscript_ref,
             **self.bpmn_attributes)
 
 class ServiceTaskParser(SpiffTaskParser):
@@ -184,14 +209,18 @@ class ServiceTaskParser(SpiffTaskParser):
         operator = extensions.get('serviceTaskOperator')
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
         return self.spec_class(
                 self.spec,
                 self.bpmn_id,
-                operation_name=operator['name'], 
+                operation_name=operator['name'],
                 operation_params=operator['parameters'],
                 result_variable=operator['resultVariable'],
                 prescript=prescript,
                 postscript=postscript,
+                prescript_ref=prescript_ref,
+                postscript_ref=postscript_ref,
                 **self.bpmn_attributes)
 
 class BusinessRuleTaskParser(SpiffTaskParser):
@@ -201,12 +230,16 @@ class BusinessRuleTaskParser(SpiffTaskParser):
         extensions = self.parse_extensions()
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
         return BusinessRuleTask(
             self.spec,
             self.bpmn_id,
             dmnEngine=self.process_parser.parser.get_engine(decision_ref, self.node),
             prescript=prescript,
             postscript=postscript,
+            prescript_ref=prescript_ref,
+            postscript_ref=postscript_ref,
             **self.bpmn_attributes,
         )
 
@@ -222,12 +255,16 @@ class UserTaskParser(SpiffTaskParser):
         variable = extensions.get('variableName')
         prescript = extensions.get('preScript')
         postscript = extensions.get('postScript')
+        prescript_ref = extensions.get('preScriptRef')
+        postscript_ref = extensions.get('postScriptRef')
         return UserTask(
             self.spec,
             self.bpmn_id,
             variable=variable,
             prescript=prescript,
             postscript=postscript,
+            prescript_ref=prescript_ref,
+            postscript_ref=postscript_ref,
             **self.bpmn_attributes,
         )
 

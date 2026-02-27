@@ -36,6 +36,7 @@ class BpmnProcessSpecConverter(BpmnConverter):
             'io_specification': self.registry.convert(spec.io_specification),
             'data_objects': dict([ (name, self.registry.convert(obj)) for name, obj in spec.data_objects.items() ]),
             'correlation_keys': spec.correlation_keys,
+            'code_modules': dict([ (name, self.registry.convert(obj)) for name, obj in spec.code_modules.items() ]),
         }
         for name, task_spec in spec.task_specs.items():
             task_dict = self.registry.convert(task_spec)
@@ -63,6 +64,12 @@ class BpmnProcessSpecConverter(BpmnConverter):
 
         # Add messaging related stuff
         spec.correlation_keys = dct.pop('correlation_keys', {})
+
+        # Add code modules
+        spec.code_modules = dict([
+            (name, self.registry.restore(obj_dct))
+            for name, obj_dct in dct.pop('code_modules', {}).items()
+        ])
 
         loop_tasks = []
         dct['task_specs'].pop('Root', None)

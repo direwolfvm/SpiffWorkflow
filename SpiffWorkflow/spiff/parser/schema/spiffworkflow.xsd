@@ -7,6 +7,22 @@
   <xsd:element name="variableName" type="xsd:string"/>
   <xsd:element name="preScript" type="xsd:string"/>
   <xsd:element name="postScript" type="xsd:string"/>
+  <xsd:element name="preScriptRef" type="xsd:string"/>
+  <xsd:element name="postScriptRef" type="xsd:string"/>
+  <xsd:element name="scriptRef" type="xsd:string"/>
+  <xsd:element name="codeModules">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="codeModule" maxOccurs="unbounded" minOccurs="0">
+          <xsd:complexType mixed="true">
+            <xsd:attribute type="xsd:string" name="id" use="required"/>
+            <xsd:attribute type="xsd:string" name="name" use="optional"/>
+            <xsd:attribute type="xsd:string" name="language" use="optional"/>
+          </xsd:complexType>
+        </xsd:element>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
   <xsd:element name="properties">
     <xsd:complexType>
       <xsd:sequence>

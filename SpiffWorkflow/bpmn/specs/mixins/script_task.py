@@ -33,14 +33,19 @@ class ScriptEngineTask(TaskSpec):
 
 class ScriptTask(ScriptEngineTask):
 
-    def __init__(self, wf_spec, bpmn_id, script, **kwargs):
+    def __init__(self, wf_spec, bpmn_id, script=None, script_ref=None, **kwargs):
         """
         Constructor.
 
-        :param script: the script that must be executed by the script engine.
+        :param script: the inline script that must be executed by the script engine.
+        :param script_ref: a reference to a code module script (used when script is None).
         """
         super(ScriptTask, self).__init__(wf_spec, bpmn_id, **kwargs)
         self.script = script
+        self.script_ref = script_ref
 
     def _execute(self, task):
-        return task.workflow.script_engine.execute(task, self.script)
+        script = self.script or self.script_ref
+        if script is not None:
+            return task.workflow.script_engine.execute(task, script)
+        return True

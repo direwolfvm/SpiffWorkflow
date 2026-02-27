@@ -44,6 +44,8 @@ class SpiffBpmnTaskConverter(TaskSpecConverter):
         dct = self.get_default_attributes(spec)
         dct['prescript'] = spec.prescript
         dct['postscript'] = spec.postscript
+        dct['prescript_ref'] = spec.prescript_ref
+        dct['postscript_ref'] = spec.postscript_ref
         return dct
 
     def from_dict(self, dct):
@@ -75,6 +77,7 @@ class ScriptTaskConverter(SpiffBpmnTaskConverter):
     def to_dict(self, spec):
         dct = super().to_dict(spec)
         dct['script'] = spec.script
+        dct['script_ref'] = spec.script_ref
         return dct
 
 

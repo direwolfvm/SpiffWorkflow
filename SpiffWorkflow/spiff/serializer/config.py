@@ -81,6 +81,8 @@ from .event_definition import (
 from SpiffWorkflow.bpmn.specs.data_spec import DataObject as DefaultDataObject
 from SpiffWorkflow.spiff.specs.data_object import DataObject
 from SpiffWorkflow.spiff.serializer.data_spec import DataObjectConverter
+from SpiffWorkflow.spiff.specs.code_module import CodeModule
+from SpiffWorkflow.spiff.serializer.code_module import CodeModuleConverter
 
 SPIFF_CONFIG = deepcopy(DEFAULT_CONFIG)
 
@@ -117,3 +119,4 @@ SPIFF_CONFIG[ErrorEventDefinition] = ErrorEscalationEventDefinitionConverter
 SPIFF_CONFIG[EscalationEventDefinition] = ErrorEscalationEventDefinitionConverter
 SPIFF_CONFIG[BusinessRuleTask] = BusinessRuleTaskConverter
 SPIFF_CONFIG[DataObject] = DataObjectConverter
+SPIFF_CONFIG[CodeModule] = CodeModuleConverter

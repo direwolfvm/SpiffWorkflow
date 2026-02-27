@@ -173,6 +173,8 @@ class SpiffSendTaskParser(SpiffEventDefinitionParser, SendTaskParser):
         extensions = self.parse_extensions()
         task.prescript = extensions.get('preScript')
         task.postscript = extensions.get('postScript')
+        task.prescript_ref = extensions.get('preScriptRef')
+        task.postscript_ref = extensions.get('postScriptRef')
         return task
 
 class SpiffReceiveTaskParser(SpiffEventDefinitionParser, ReceiveTaskParser):
@@ -182,4 +184,6 @@ class SpiffReceiveTaskParser(SpiffEventDefinitionParser, ReceiveTaskParser):
         extensions = self.parse_extensions()
         task.prescript = extensions.get('preScript')
         task.postscript = extensions.get('postScript')
+        task.prescript_ref = extensions.get('preScriptRef')
+        task.postscript_ref = extensions.get('postScriptRef')
         return task

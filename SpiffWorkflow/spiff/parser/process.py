@@ -19,10 +19,12 @@
 
 import os
 from SpiffWorkflow.bpmn.parser.ProcessParser import ProcessParser
+from SpiffWorkflow.bpmn.parser.util import xpath_eval
 
 from SpiffWorkflow.dmn.parser import BpmnDmnParser
 from SpiffWorkflow.bpmn.parser.BpmnParser import BpmnValidator, full_tag
 from SpiffWorkflow.spiff.specs.data_object import DataObject
+from SpiffWorkflow.spiff.specs.code_module import CodeModule
 
 from SpiffWorkflow.bpmn.specs.defaults import (
     StartEvent,
@@ -68,11 +70,30 @@ from SpiffWorkflow.spiff.parser.event_parsers import (
 SPIFF_XSD = os.path.join(os.path.dirname(__file__), 'schema', 'spiffworkflow.xsd')
 VALIDATOR = BpmnValidator(imports={'spiffworkflow': SPIFF_XSD})
 
+SPIFFWORKFLOW_NSMAP = {'spiffworkflow': 'http://spiffworkflow.org/bpmn/schema/1.0/core'}
+
+
 class SpiffProcessParser(ProcessParser):
     def parse_data_object(self, obj):
         extensions = SpiffTaskParser._parse_extensions(obj)
         category = extensions.get('category')
         return DataObject(category, obj.get('id'), obj.get('name'))
+
+    def _parse(self):
+        super()._parse()
+        self._parse_code_modules()
+
+    def _parse_code_modules(self):
+        """Parse code modules from process-level extension elements."""
+        xpath = xpath_eval(self.node, SPIFFWORKFLOW_NSMAP)
+        module_nodes = xpath('./bpmn:extensionElements/spiffworkflow:codeModules/spiffworkflow:codeModule')
+        for node in module_nodes:
+            module_id = node.get('id')
+            name = node.get('name', module_id)
+            language = node.get('language', 'python')
+            code = node.text
+            code_module = CodeModule(module_id, name=name, code=code, language=language)
+            self.spec.code_modules[module_id] = code_module
 
 
 class SpiffBpmnParser(BpmnDmnParser):
